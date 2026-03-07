@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MindfulStudyPlannerWeb.Tests/MindfulStudyPlannerWeb.Tests.csproj" />
+  <Project Path="MindfulStudyPlannerWeb/MindfulStudyPlannerWeb.csproj" />
+</Solution>

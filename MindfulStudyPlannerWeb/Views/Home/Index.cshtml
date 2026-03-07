@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4">📚 Smart Study Planner</h1>
+    <p class="lead">Your AI-powered schedule builder. Study smarter, not harder.</p>
+    <hr />
+
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <div class="row justify-content-center mt-4">
+            @if (User.IsInRole("Student"))
+            {
+                <div class="col-md-3 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">📖 My Subjects</h5>
+                            <p class="card-text">Manage your subjects and difficulty levels.</p>
+                            <a asp-controller="Subject" asp-action="Index" class="btn btn-primary">Go</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">📅 My Exams</h5>
+                            <p class="card-text">View your upcoming exams.</p>
+                            <a asp-controller="Exam" asp-action="Index" class="btn btn-primary">Go</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">⚡ Study Schedule</h5>
+                            <p class="card-text">View or auto-generate your study sessions.</p>
+                            <a asp-controller="StudySession" asp-action="Index" class="btn btn-success">Go</a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (User.IsInRole("Teacher"))
+            {
+                <div class="col-md-3 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">🏫 My Classrooms</h5>
+                            <p class="card-text">Manage your classrooms and students.</p>
+                            <a asp-controller="Classroom" asp-action="Index" class="btn btn-primary">Go</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">📝 Exams</h5>
+                            <p class="card-text">Create, delay or delete exams.</p>
+                            <a asp-controller="Exam" asp-action="Index" class="btn btn-primary">Go</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="mt-4">
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">Get Started</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Login</a>
+        </div>
+    }
+</div>
