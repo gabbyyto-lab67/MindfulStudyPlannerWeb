@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore; 
-using Microsoft.EntityFrameworkCore;                     
-using MindfulStudyPlannerWeb.Models;                   
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using MindfulStudyPlannerWeb.Models;
 
 namespace MindfulStudyPlannerWeb.Data
 {
@@ -12,16 +12,27 @@ namespace MindfulStudyPlannerWeb.Data
         public DbSet<Exam> Exams { get; set; }
         public DbSet<StudySession> StudySessions { get; set; }
         public DbSet<Classroom> Classrooms { get; set; }
+        public DbSet<ClassroomStudent> ClassroomStudents { get; set; }
+        public DbSet<ExamGrade> ExamGrades { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<ApplicationUser>()
-                .HasOne(u => u.Classroom)
-                .WithMany(c => c.Students)
-                .HasForeignKey(u => u.ClassroomId)
-                .OnDelete(DeleteBehavior.SetNull);
+            builder.Entity<ClassroomStudent>()
+                .HasKey(cs => new { cs.StudentId, cs.ClassroomId });
+
+            builder.Entity<ClassroomStudent>()
+                .HasOne(cs => cs.Student)
+                .WithMany(u => u.ClassroomStudents)
+                .HasForeignKey(cs => cs.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ClassroomStudent>()
+                .HasOne(cs => cs.Classroom)
+                .WithMany(c => c.ClassroomStudents)
+                .HasForeignKey(cs => cs.ClassroomId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<Classroom>()
                 .HasOne(c => c.Teacher)
@@ -33,7 +44,8 @@ namespace MindfulStudyPlannerWeb.Data
                 .HasOne(e => e.Subject)
                 .WithMany(s => s.Exams)
                 .HasForeignKey(e => e.SubjectId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<Exam>()
                 .HasOne(e => e.Classroom)
@@ -58,6 +70,25 @@ namespace MindfulStudyPlannerWeb.Data
                 .WithMany(u => u.Subjects)
                 .HasForeignKey(s => s.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ExamGrade → Exam
+            builder.Entity<ExamGrade>()
+                .HasOne(eg => eg.Exam)
+                .WithMany()
+                .HasForeignKey(eg => eg.ExamId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ExamGrade → Student
+            builder.Entity<ExamGrade>()
+                .HasOne(eg => eg.Student)
+                .WithMany()
+                .HasForeignKey(eg => eg.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Уникална оценка: 1 ученик = 1 изпит = 1 оценка
+            builder.Entity<ExamGrade>()
+                .HasIndex(eg => new { eg.ExamId, eg.StudentId })
+                .IsUnique();
         }
     }
 }

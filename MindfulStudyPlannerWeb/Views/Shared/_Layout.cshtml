@@ -1,72 +1,254 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Smart Study Planner</title>
+    <title>@ViewData["Title"] — Planara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MindfulStudyPlannerWeb.styles.css" asp-append-version="true" />
+    <style>
+        :root[data-theme="dark"] {
+            --bg: #0a0a0f; --bg2: #111118; --bg3: #1a1a24; --bg4: #22222f;
+            --border: #2a2a3a;
+            --text:  #f0f0f8;
+            --text2: #c8c8e0;
+            --text3: #a0a0c0;
+            --accent: #7c6af7; --accent2: #a78bfa; --accent-glow: rgba(124,106,247,0.25);
+            --green: #34d399; --red: #f87171; --yellow: #fbbf24;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        }
+        /* DARK THEME: force every text element to be light */
+        [data-theme="dark"] * {
+            color: inherit;
+        }
+        [data-theme="dark"] body {
+            color: var(--text);
+        }
+        /* All generic text containers */
+        [data-theme="dark"] p,
+        [data-theme="dark"] span:not(.badge-pill),
+        [data-theme="dark"] li,
+        [data-theme="dark"] small {
+            color: var(--text2);
+        }
+        /* Table cells */
+        [data-theme="dark"] td {
+            color: var(--text) !important;
+        }
+        [data-theme="dark"] th {
+            color: var(--text2) !important;
+        }
+        /* Any inline style using var(--text3) should still be readable */
+        [data-theme="dark"] [style*="color:var(--text2)"],
+        [data-theme="dark"] [style*="color: var(--text2)"] {
+            color: var(--text2) !important;
+        }
+        [data-theme="dark"] [style*="color:var(--text3)"],
+        [data-theme="dark"] [style*="color: var(--text3)"] {
+            color: var(--text3) !important;
+        }
+        /* Sidebar */
+        [data-theme="dark"] .sidebar-link { color: var(--text2); }
+        [data-theme="dark"] .nav-section-label { color: var(--text2); }
+        /* Cards */
+        [data-theme="dark"] .stat-card .stat-label { color: var(--text2); }
+        [data-theme="dark"] .stat-card .stat-value { color: var(--text); }
+        /* Forms */
+        [data-theme="dark"] .form-label-s { color: var(--text2); }
+        [data-theme="dark"] .form-control-s { color: var(--text); }
+        /* Buttons */
+        [data-theme="dark"] .btn-ghost { color: var(--text2); }
+        /* Page header */
+        [data-theme="dark"] .page-header h1 { color: var(--text); }
+        [data-theme="dark"] .page-header p { color: var(--text2); }
+        :root[data-theme="light"] {
+            --bg: #f5f5fa; --bg2: #ffffff; --bg3: #ededf7; --bg4: #e0e0f0;
+            --border: #d0d0e8; --text: #0a0a1a; --text2: #4a4a6a; --text3: #9090b0;
+            --accent: #6c5ce7; --accent2: #a78bfa; --accent-glow: rgba(108,92,231,0.15);
+            --green: #059669; --red: #dc2626; --yellow: #d97706;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; display:flex; }
+        .sidebar { width:240px; min-height:100vh; background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; z-index:100; transition:transform 0.3s ease; }
+        .sidebar-logo { padding:28px 24px 20px; border-bottom:1px solid var(--border); }
+        .logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem; color:var(--text); text-decoration:none; display:flex; align-items:center; gap:10px; }
+        .logo-dot { width:10px; height:10px; background:var(--accent); border-radius:50%; box-shadow:0 0 12px var(--accent); animation:pulse 2s infinite; }
+        @@keyframes pulse { 0%,100%{box-shadow:0 0 8px var(--accent);} 50%{box-shadow:0 0 20px var(--accent2);} }
+        .sidebar-nav { flex:1; padding:16px 12px; display:flex; flex-direction:column; gap:2px; overflow-y:auto; }
+        .nav-section-label { font-size:0.65rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); padding:12px 12px 6px; }
+        .sidebar-link { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--text2); text-decoration:none; font-size:0.9rem; font-weight:500; transition:all 0.2s ease; position:relative; width:100%; }
+        .sidebar-link:hover { background:var(--bg3); color:var(--text); text-decoration:none; }
+        .sidebar-link.active { background:var(--accent-glow); color:var(--accent2); }
+        .sidebar-link.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:60%; background:var(--accent); border-radius:0 4px 4px 0; }
+        .sidebar-bottom { padding:16px 12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:2px; }
+        .main-wrapper { margin-left:240px; flex:1; min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { height:64px; background:var(--bg2); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 32px; position:sticky; top:0; z-index:50; }
+        .topbar-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; color:var(--text); }
+        .topbar-right { display:flex; align-items:center; gap:16px; }
+        .avatar { width:36px; height:36px; border-radius:10px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.85rem; color:var(--accent2); cursor:pointer; text-decoration:none; }
+        .page-content { flex:1; padding:32px; }
+        .card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; box-shadow:var(--card-shadow); }
+        .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:24px; transition:transform 0.2s,border-color 0.2s; }
+        .stat-card:hover { transform:translateY(-2px); border-color:var(--accent); }
+        .stat-card .stat-value { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--text); }
+        .stat-card .stat-label { font-size:0.8rem; color:var(--text2); margin-top:4px; text-transform:uppercase; letter-spacing:0.08em; }
+        .badge-pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:600; letter-spacing:0.05em; }
+        .badge-easy { background:rgba(52,211,153,0.15); color:var(--green); border:1px solid rgba(52,211,153,0.3); }
+        .badge-medium { background:rgba(251,191,36,0.15); color:var(--yellow); border:1px solid rgba(251,191,36,0.3); }
+        .badge-hard { background:rgba(248,113,113,0.15); color:var(--red); border:1px solid rgba(248,113,113,0.3); }
+        .badge-delayed { background:rgba(251,191,36,0.15); color:var(--yellow); border:1px solid rgba(251,191,36,0.3); }
+        .badge-active { background:rgba(52,211,153,0.15); color:var(--green); border:1px solid rgba(52,211,153,0.3); }
+        .badge-deleted { background:rgba(248,113,113,0.15); color:var(--red); border:1px solid rgba(248,113,113,0.3); }
+        .badge-auto { background:rgba(124,106,247,0.15); color:var(--accent2); border:1px solid rgba(124,106,247,0.3); }
+        .planara-table { width:100%; border-collapse:collapse; }
+        .planara-table thead th { font-size:0.7rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text3); padding:12px 16px; border-bottom:1px solid var(--border); background:var(--bg2); }
+        .planara-table tbody tr { border-bottom:1px solid var(--border); transition:background 0.15s; }
+        .planara-table tbody tr:hover { background:var(--bg3); }
+        .planara-table tbody td { padding:14px 16px; font-size:0.88rem; color:var(--text); }
+        .planara-table tbody tr:last-child { border-bottom:none; }
+        .btn-planara { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:999px; font-size:0.85rem; font-weight:500; cursor:pointer; transition:all 0.2s; border:none; text-decoration:none; font-family:'DM Sans',sans-serif; }
+        .btn-primary-s { background:var(--accent); color:#fff; box-shadow:0 4px 16px var(--accent-glow); }
+        .btn-primary-s:hover { background:var(--accent2); color:#fff; transform:translateY(-1px); text-decoration:none; }
+        .btn-ghost { background:var(--bg3); color:var(--text2); border:1px solid var(--border); }
+        .btn-ghost:hover { background:var(--bg4); color:var(--text); text-decoration:none; }
+        .btn-danger-s { background:rgba(248,113,113,0.15); color:var(--red); border:1px solid rgba(248,113,113,0.3); }
+        .btn-danger-s:hover { background:rgba(248,113,113,0.25); text-decoration:none; }
+        .btn-warn { background:rgba(251,191,36,0.15); color:var(--yellow); border:1px solid rgba(251,191,36,0.3); }
+        .btn-warn:hover { background:rgba(251,191,36,0.25); text-decoration:none; }
+        .btn-green { background:rgba(52,211,153,0.15); color:var(--green); border:1px solid rgba(52,211,153,0.3); }
+        .btn-green:hover { background:rgba(52,211,153,0.25); text-decoration:none; }
+        .form-label-s { font-size:0.78rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text2); margin-bottom:6px; display:block; }
+        .form-control-s { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.9rem; transition:border-color 0.2s,box-shadow 0.2s; outline:none; }
+        .form-control-s:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+        .form-control-s option { background:var(--bg3); }
+        .page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:28px; }
+        .page-header h1 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; color:var(--text); }
+        .page-header p { color:var(--text2); font-size:0.88rem; margin-top:4px; }
+        .mobile-toggle { display:none; position:fixed; top:14px; left:14px; z-index:200; width:40px; height:40px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; cursor:pointer; align-items:center; justify-content:center; font-size:1.2rem; color:var(--text); }
+        @@media (max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); }
+            .main-wrapper { margin-left:0; }
+            .mobile-toggle { display:flex; }
+            .page-content { padding:20px 16px; }
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">📚 Smart Study Planner</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
 
-                        @if (User.IsInRole("Student"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Subject" asp-action="Index">Subjects</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Exam" asp-action="Index">Exams</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="StudySession" asp-action="Index">My Schedule</a>
-                            </li>
-                        }
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
 
-                        @if (User.IsInRole("Teacher"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Classroom" asp-action="Index">Classrooms</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Exam" asp-action="Index">Exams</a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <a href="/" class="logo-text"><span class="logo-dot"></span>Planara</a>
     </div>
+    <nav class="sidebar-nav">
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            @if (User.IsInRole("Student"))
+            {
+                <span class="nav-section-label">Student</span>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">Dashboard</a>
 
-    <footer class="border-top footer text-muted mt-4">
-        <div class="container text-center py-3">
-            &copy; 2026 - Smart Study Planner
+                <span class="nav-section-label">Study</span>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subjects" ? "active" : "")"
+                   asp-controller="Subjects" asp-action="Index">My Subjects</a>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Exams" ? "active" : "")"
+                   asp-controller="Exams" asp-action="Index">My Exams</a>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StudySession" ? "active" : "")"
+                   asp-controller="StudySession" asp-action="Index">My Schedule</a>
+
+                <span class="nav-section-label">School</span>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MyClass" ? "active" : "")"
+                   asp-controller="MyClass" asp-action="Index">My Class</a>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MyTeachers" ? "active" : "")"
+                   asp-controller="MyTeachers" asp-action="Index">My Teachers</a>
+            }
+
+            @if (User.IsInRole("Teacher"))
+            {
+                <span class="nav-section-label">Teacher</span>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">Dashboard</a>
+
+                <span class="nav-section-label">Manage</span>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Classrooms" ? "active" : "")"
+                   asp-controller="Classrooms" asp-action="Index">My Classrooms</a>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Exams" ? "active" : "")"
+                   asp-controller="Exams" asp-action="Index">Exams</a>
+            }
+
+            <span class="nav-section-label">Account</span>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")"
+               asp-controller="Settings" asp-action="Index">Settings</a>
+        }
+        else
+        {
+            <a class="sidebar-link" asp-controller="Home" asp-action="Index">Home</a>
+        }
+    </nav>
+    <div class="sidebar-bottom">
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            <form asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index","Home",new{area=""})">
+                <button type="submit" class="sidebar-link"
+                        style="background:none;border:none;text-align:left;cursor:pointer;">
+                    Logout
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="sidebar-link" asp-area="Identity" asp-page="/Account/Login">Login</a>
+            <a class="sidebar-link" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        }
+    </div>
+</aside>
+
+<div class="main-wrapper">
+    <div class="topbar">
+        <span class="topbar-title">@ViewData["Title"]</span>
+        <div class="topbar-right">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a class="avatar" asp-controller="Settings" asp-action="Index"
+                   title="Settings">@(User.Identity.Name?.Substring(0,1).ToUpper())</a>
+            }
         </div>
-    </footer>
+    </div>
+    <div class="page-content">
+        @RenderBody()
+    </div>
+</div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        updateThemeUI();
+    }
+
+    function updateThemeUI() {
+        const cur = localStorage.getItem('theme') || 'dark';
+        const btnDark = document.getElementById('btn-dark');
+        const btnLight = document.getElementById('btn-light');
+        const status = document.getElementById('theme-status');
+        if (btnDark) btnDark.style.borderColor = cur === 'dark' ? 'var(--accent)' : 'var(--border)';
+        if (btnLight) btnLight.style.borderColor = cur === 'light' ? 'var(--accent)' : 'var(--border)';
+        if (status) status.textContent = cur === 'dark' ? 'Currently using Dark Theme.' : 'Currently using Light Theme.';
+    }
+
+    document.addEventListener('DOMContentLoaded', updateThemeUI);
+</script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

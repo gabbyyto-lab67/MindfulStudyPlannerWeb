@@ -1,41 +1,33 @@
-﻿@model IEnumerable<MindfulStudyPlannerWeb.Models.Classroom>
+@model IEnumerable<MindfulStudyPlannerWeb.Models.Classroom>
+@{ ViewData["Title"] = "My Classrooms"; }
 
-@{
-    ViewData["Title"] = "Index";
-}
+<div style="animation:fadeIn 0.4s ease;">
+    <div class="page-header">
+        <div><h1>My Classrooms</h1><p>Manage your classrooms and students</p></div>
+        <a asp-action="Create" class="btn-planara btn-primary-s">+ New Classroom</a>
+    </div>
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Teacher)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Teacher.Id)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;">
+        @if (!Model.Any())
+        {
+            <div class="card" style="padding:40px; text-align:center; color:var(--text3); grid-column:1/-1;">No classrooms yet. Create your first one!</div>
+        }
+        @foreach (var item in Model)
+        {
+            <div class="card" style="padding:24px; transition:transform 0.2s,border-color 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.borderColor='var(--accent)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+                    <div style="font-size:1.8rem;"></div>
+                    <span class="badge-pill badge-active">Active</span>
+                </div>
+                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:4px;">@item.Name</div>
+                <div style="font-size:0.8rem; color:var(--text2); margin-bottom:16px;">@(item.ClassroomStudents?.Count ?? 0) students · @(item.Exams?.Count(e => !e.IsDeleted) ?? 0) exams</div>
+                <div style="display:flex; gap:8px;">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-planara btn-primary-s" style="padding:6px 14px; font-size:0.8rem; flex:1; justify-content:center;">View</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn-planara btn-ghost" style="padding:6px 12px; font-size:0.8rem;">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn-planara btn-danger-s" style="padding:6px 12px; font-size:0.8rem;"></a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>

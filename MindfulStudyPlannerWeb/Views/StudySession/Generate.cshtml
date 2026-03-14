@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Generate Schedule";
+}
+
+<div style="max-width:460px; animation:fadeIn 0.4s ease;">
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3); border-radius:10px; padding:12px 16px; margin-bottom:20px; color:var(--green); font-size:0.88rem;">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="card" style="padding:28px;">
+        <form asp-action="Generate" method="post">
+            <div style="margin-bottom:24px;">
+                <label class="form-label-s">Minutes of free time per day</label>
+                <input type="number" name="dailyFreeMinutes" class="form-control-s"
+                       value="60" min="15" max="480" placeholder="e.g. 60" />
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-planara btn-primary-s">Generate My Schedule</button>
+                <a asp-action="Index" class="btn-planara btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+<style>@@keyframes fadeIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }</style>

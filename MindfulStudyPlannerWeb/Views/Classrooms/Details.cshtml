@@ -1,30 +1,108 @@
-﻿@model MindfulStudyPlannerWeb.Models.Classroom
+@model MindfulStudyPlannerWeb.Models.Classroom
+@{ ViewData["Title"] = "Classroom Details"; }
 
-@{
-    ViewData["Title"] = "Details";
-}
+<div style="animation:fadeIn 0.4s ease;">
+    <div class="page-header">
+        <div>
+            <h1>@Model.Name</h1>
+            <p>Manage students and exams for this classroom</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <form asp-action="SyncSubjects" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                <button type="submit" class="btn-planara btn-green">Sync Subjects</button>
+            </form>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-planara btn-warn">Edit</a>
+            <a asp-action="Index" class="btn-planara btn-ghost">Back</a>
+        </div>
+    </div>
 
-<h1>Details</h1>
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3); border-radius:10px; padding:12px 16px; margin-bottom:20px; color:var(--green); font-size:0.88rem;">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); border-radius:10px; padding:12px 16px; margin-bottom:20px; color:var(--red); font-size:0.88rem;">@TempData["Error"]</div>
+    }
 
-<div>
-    <h4>Classroom</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Teacher)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Teacher.Id)
-        </dd>
-    </dl>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+
+        <!-- Students -->
+        <div class="card" style="padding:24px;">
+            <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:20px;">
+                Students (@(Model.ClassroomStudents?.Count ?? 0))
+            </h3>
+
+            <form asp-action="InviteStudent" asp-route-id="@Model.Id" method="post"
+                  style="display:flex; gap:8px; margin-bottom:20px;">
+                <input type="email" name="email" class="form-control-s"
+                       placeholder="Student email address" style="flex:1;" required />
+                <button type="submit" class="btn-planara btn-primary-s" style="white-space:nowrap;">Add</button>
+            </form>
+
+            @if (Model.ClassroomStudents != null && Model.ClassroomStudents.Any())
+            {
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    @foreach (var cs in Model.ClassroomStudents)
+                    {
+                        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--bg3); border-radius:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:8px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.8rem; color:var(--accent2);">
+                                    @cs.Student?.FullName?.Substring(0,1).ToUpper()
+                                </div>
+                                <div>
+                                    <div style="font-weight:500; font-size:0.88rem;">@cs.Student?.FullName</div>
+                                    <div style="font-size:0.75rem; color:var(--text2);">@cs.Student?.Email</div>
+                                </div>
+                            </div>
+                            <form asp-action="RemoveStudent" method="post" style="margin:0;">
+                                <input type="hidden" name="classroomId" value="@Model.Id" />
+                                <input type="hidden" name="studentId" value="@cs.Student?.Id" />
+                                <button type="submit" class="btn-planara btn-danger-s" style="padding:4px 10px; font-size:0.72rem;">Remove</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color:var(--text3); font-size:0.85rem;">No students yet. Add one using their email above.</p>
+            }
+        </div>
+
+        <!-- Exams -->
+        <div class="card" style="padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;">
+                    Exams (@(Model.Exams?.Count(e => !e.IsDeleted) ?? 0))
+                </h3>
+                <a asp-controller="Exams" asp-action="Create" class="btn-planara btn-primary-s" style="padding:6px 12px; font-size:0.78rem;">+ New Exam</a>
+            </div>
+
+            @if (Model.Exams != null && Model.Exams.Any(e => !e.IsDeleted))
+            {
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    @foreach (var exam in Model.Exams.Where(e => !e.IsDeleted).OrderBy(e => e.ScheduledDate))
+                    {
+                        <div style="padding:10px 12px; background:var(--bg3); border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-weight:500; font-size:0.85rem;">@exam.Title</div>
+                                <div style="font-size:0.75rem; color:var(--text2);">@(exam.Subject?.Name ?? "No subject")</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:0.78rem; font-weight:600; color:var(--accent2);">@exam.ScheduledDate.ToString("dd MMM yyyy")</div>
+                                @if (exam.ScheduledDate > exam.OriginalDate)
+                                { <span class="badge-pill badge-delayed" style="margin-top:2px;">Delayed</span> }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color:var(--text3); font-size:0.85rem;">No exams yet.</p>
+            }
+        </div>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>

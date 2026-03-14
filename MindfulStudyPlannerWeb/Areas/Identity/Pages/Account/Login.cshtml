@@ -1,0 +1,53 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div style="min-height:80vh; display:flex; align-items:center; justify-content:center;">
+    <div style="width:100%; max-width:440px;">
+
+        <div style="text-align:center; margin-bottom:32px;">
+            <h1 style="font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;">Welcome back</h1>
+            <p style="color:var(--text2); margin-top:8px;">Sign in to your Planara account</p>
+        </div>
+
+        <div class="card" style="padding:32px;">
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" style="color:var(--red); font-size:0.85rem; margin-bottom:16px;"></div>
+
+                <div style="margin-bottom:16px;">
+                    <label asp-for="Input.Email" class="form-label-s">Email</label>
+                    <input asp-for="Input.Email" class="form-control-s" autocomplete="username" placeholder="you@example.com" />
+                    <span asp-validation-for="Input.Email" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <label asp-for="Input.Password" class="form-label-s">Password</label>
+                    <input asp-for="Input.Password" type="password" class="form-control-s" autocomplete="current-password" placeholder="Your password" />
+                    <span asp-validation-for="Input.Password" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:24px; display:flex; align-items:center; gap:8px;">
+                    <input class="form-check-input" asp-for="Input.RememberMe" style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;" />
+                    <label asp-for="Input.RememberMe" style="font-size:0.85rem; color:var(--text2); cursor:pointer;">Remember me</label>
+                </div>
+
+                <button id="login-submit" type="submit" class="btn-planara btn-primary-s" style="width:100%; justify-content:center; padding:12px;">
+                    Sign In
+                </button>
+            </form>
+        </div>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.85rem; color:var(--text2);">
+            Don't have an account?
+            <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl" style="color:var(--accent2); text-decoration:none; font-weight:600;">Register</a>
+        </p>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

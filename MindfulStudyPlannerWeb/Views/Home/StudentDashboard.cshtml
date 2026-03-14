@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div style="animation: fadeIn 0.4s ease;">
+
+    <!-- Welcome -->
+    <div style="margin-bottom:32px;">
+        <h1 style="font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--text);">
+            Good morning, @User.Identity?.Name?.Split('@')[0] 
+        </h1>
+        <p style="color:var(--text2); margin-top:6px;">Here's what's happening with your studies today.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:32px;">
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.SubjectCount</div>
+            <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.ExamCount</div>
+            <div class="stat-label">Upcoming Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.SessionCount</div>
+            <div class="stat-label">Study Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value" style="font-size:1.05rem; word-break:break-word; line-height:1.3;">@(ViewBag.ClassName ?? "—")</div>
+            <div class="stat-label">My Class</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions + Upcoming Exams -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+
+        <!-- Quick Actions -->
+        <div class="card" style="padding:24px;">
+            <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:20px;">Quick Actions</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <a asp-controller="Subjects" asp-action="Create" class="btn-planara btn-ghost" style="justify-content:flex-start;">
+                    <span></span> Add Subject
+                </a>
+                <a asp-controller="Exams" asp-action="Create" class="btn-planara btn-ghost" style="justify-content:flex-start;">
+                    <span></span> Add Exam
+                </a>
+                <a asp-controller="StudySession" asp-action="Create" class="btn-planara btn-ghost" style="justify-content:flex-start;">
+                    <span></span> Add Study Session
+                </a>
+                <a asp-controller="StudySession" asp-action="Generate" class="btn-planara btn-primary-s" style="justify-content:flex-start;">
+                    <span></span> Auto-Generate Schedule
+                </a>
+            </div>
+        </div>
+
+        <!-- Upcoming Exams -->
+        <div class="card" style="padding:24px;">
+            <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:20px;">Upcoming Exams</h3>
+            @if (ViewBag.UpcomingExams != null)
+            {
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    @foreach (var exam in ViewBag.UpcomingExams)
+                    {
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg3); border-radius:10px; border:1px solid var(--border);">
+                            <div>
+                                <div style="font-weight:500; font-size:0.88rem;">@exam.Title</div>
+                                <div style="font-size:0.75rem; color:var(--text2);">@exam.Subject?.Name</div>
+                            </div>
+                            <div style="font-size:0.78rem; color:var(--accent2); font-weight:600;">
+                                @exam.ScheduledDate.ToString("dd MMM")
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color:var(--text3); font-size:0.88rem;">No upcoming exams </p>
+            }
+        </div>
+
+    </div>
+</div>
+
+<style>
+@@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+</style>
