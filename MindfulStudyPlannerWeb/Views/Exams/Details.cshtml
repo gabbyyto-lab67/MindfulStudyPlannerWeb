@@ -1,54 +1,48 @@
-﻿@model MindfulStudyPlannerWeb.Models.Exam
+@model MindfulStudyPlannerWeb.Models.Exam
+@{ ViewData["Title"] = "Exam Details"; }
 
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
-
-<div>
-    <h4>Exam</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.OriginalDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.OriginalDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ScheduledDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ScheduledDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Subject)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Subject.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Classroom)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Classroom.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsDeleted)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsDeleted)
-        </dd>
-    </dl>
+<div style="max-width:560px; animation:fadeIn 0.4s ease;">
+    <div class="page-header">
+        <div><h1>@Model.Title</h1><p>Exam details</p></div>
+        <div style="display:flex; gap:8px;">
+            @if (User.IsInRole("Teacher"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-studify btn-warn">Edit</a>
+            }
+            <a asp-action="Index" class="btn-studify btn-ghost">Back</a>
+        </div>
+    </div>
+    <div class="card" style="padding:28px;">
+        @{
+            void Row(string label, string value) {  }
+        }
+        <div style="display:flex; flex-direction:column; gap:0;">
+            <div style="display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.78rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em;">Subject</span>
+                <span style="font-weight:500;">@Model.Subject?.Name</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.78rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em;">Classroom</span>
+                <span style="font-weight:500;">@(Model.Classroom?.Name ?? "Personal")</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.78rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em;">Original Date</span>
+                <span style="font-weight:500;">@Model.OriginalDate.ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border);">
+                <span style="font-size:0.78rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em;">Scheduled Date</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-weight:500;">@Model.ScheduledDate.ToString("dd MMM yyyy HH:mm")</span>
+                    @if (Model.ScheduledDate > Model.OriginalDate)
+                    { <span class="badge-pill badge-delayed">Delayed</span> }
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0;">
+                <span style="font-size:0.78rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em;">Status</span>
+                @if (Model.IsDeleted) { <span class="badge-pill badge-deleted">Deleted</span> }
+                else { <span class="badge-pill badge-active">Active</span> }
+            </div>
+        </div>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>

@@ -1,0 +1,97 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div style="min-height:80vh; display:flex; align-items:center; justify-content:center;">
+    <div style="width:100%; max-width:440px;">
+
+        <div style="text-align:center; margin-bottom:32px;">
+            <h1 style="font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;">Create an account</h1>
+            <p style="color:var(--text2); margin-top:8px;">Join Planara and start planning smarter</p>
+        </div>
+
+        <div class="card" style="padding:32px;">
+            <form asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" style="color:var(--red); font-size:0.85rem; margin-bottom:16px;"></div>
+
+                <div style="margin-bottom:16px;">
+                    <label asp-for="Input.FullName" class="form-label-s">Full Name</label>
+                    <input asp-for="Input.FullName" class="form-control-s" placeholder="Your full name" />
+                    <span asp-validation-for="Input.FullName" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label asp-for="Input.Email" class="form-label-s">Email</label>
+                    <input asp-for="Input.Email" class="form-control-s" placeholder="you@example.com" />
+                    <span asp-validation-for="Input.Email" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label asp-for="Input.Password" class="form-label-s">Password</label>
+                    <input asp-for="Input.Password" type="password" class="form-control-s" placeholder="Min. 6 characters" />
+                    <span asp-validation-for="Input.Password" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <label asp-for="Input.ConfirmPassword" class="form-label-s">Confirm Password</label>
+                    <input asp-for="Input.ConfirmPassword" type="password" class="form-control-s" placeholder="Repeat password" />
+                    <span asp-validation-for="Input.ConfirmPassword" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <div style="margin-bottom:24px;">
+                    <label class="form-label-s">I am a</label>
+                    <div style="display:flex; gap:12px;">
+                        <label style="flex:1; cursor:pointer;">
+                            <input type="radio" asp-for="Input.Role" value="Student" style="display:none;" class="role-radio" />
+                            <div class="role-card" id="card-Student"
+                                 style="padding:16px; border-radius:12px; border:2px solid var(--accent); background:var(--accent-glow); text-align:center; transition:all 0.2s;">
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; margin-bottom:4px;">Student</div>
+                                <div style="font-size:0.75rem; color:var(--text2);">I want to study smarter</div>
+                            </div>
+                        </label>
+                        <label style="flex:1; cursor:pointer;">
+                            <input type="radio" asp-for="Input.Role" value="Teacher" style="display:none;" class="role-radio" />
+                            <div class="role-card" id="card-Teacher"
+                                 style="padding:16px; border-radius:12px; border:2px solid var(--border); background:var(--bg3); text-align:center; transition:all 0.2s;">
+                                <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; margin-bottom:4px;">Teacher</div>
+                                <div style="font-size:0.75rem; color:var(--text2);">I manage a classroom</div>
+                            </div>
+                        </label>
+                    </div>
+                    <span asp-validation-for="Input.Role" style="color:var(--red); font-size:0.78rem;"></span>
+                </div>
+
+                <button type="submit" class="btn-planara btn-primary-s" style="width:100%; justify-content:center; padding:12px;">
+                    Create Account
+                </button>
+            </form>
+        </div>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.85rem; color:var(--text2);">
+            Already have an account?
+            <a asp-page="/Account/Login" style="color:var(--accent2); text-decoration:none; font-weight:600;">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.role-radio').forEach(radio => {
+        radio.addEventListener('change', () => {
+            document.querySelectorAll('.role-card').forEach(c => {
+                c.style.borderColor = 'var(--border)';
+                c.style.background = 'var(--bg3)';
+            });
+            document.getElementById('card-' + radio.value).style.borderColor = 'var(--accent)';
+            document.getElementById('card-' + radio.value).style.background = 'var(--accent-glow)';
+        });
+    });
+    // Pre-select Student
+    document.querySelector('input[value="Student"]').checked = true;
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

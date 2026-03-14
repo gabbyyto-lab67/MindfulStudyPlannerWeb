@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div style="animation: fadeIn 0.4s ease;">
+
+    <!-- Welcome -->
+    <div style="margin-bottom:32px;">
+        <h1 style="font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--text);">
+            Welcome back, @User.Identity?.Name?.Split('@')[0] ‍
+        </h1>
+        <p style="color:var(--text2); margin-top:6px;">Here's an overview of your classrooms and exams.</p>
+    </div>
+
+    <!-- Stats -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:32px;">
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.ClassroomCount</div>
+            <div class="stat-label">Classrooms</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.StudentCount</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-value">@ViewBag.ExamCount</div>
+            <div class="stat-label">Active Exams</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">@ViewBag.DelayedCount</div>
+            <div class="stat-label">Delayed Exams</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions + Classrooms -->
+    <div style="display:grid; grid-template-columns:1fr 2fr; gap:24px;">
+
+        <!-- Quick Actions -->
+        <div class="card" style="padding:24px;">
+            <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:20px;">Quick Actions</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <a asp-controller="Classrooms" asp-action="Create" class="btn-planara btn-ghost" style="justify-content:flex-start;">
+                    <span></span> New Classroom
+                </a>
+                <a asp-controller="Exams" asp-action="Create" class="btn-planara btn-ghost" style="justify-content:flex-start;">
+                    <span></span> New Exam
+                </a>
+                <a asp-controller="Classrooms" asp-action="Index" class="btn-planara btn-primary-s" style="justify-content:flex-start;">
+                    <span></span> View All Students
+                </a>
+            </div>
+        </div>
+
+        <!-- My Classrooms -->
+        <div class="card" style="padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;">My Classrooms</h3>
+                <a asp-controller="Classrooms" asp-action="Index" style="font-size:0.8rem; color:var(--accent2); text-decoration:none;">View all →</a>
+            </div>
+            @if (ViewBag.Classrooms != null)
+            {
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    @foreach (var cls in ViewBag.Classrooms)
+                    {
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--bg3); border-radius:10px; border:1px solid var(--border);">
+                            <div>
+                                <div style="font-weight:600; font-size:0.9rem;">@cls.Name</div>
+                                <div style="font-size:0.75rem; color:var(--text2);">@(cls.ClassroomStudents?.Count ?? 0) students</div>
+                            </div>
+                            <a asp-controller="Classrooms" asp-action="Details" asp-route-id="@cls.Id"
+                               style="font-size:0.78rem; color:var(--accent2); text-decoration:none;">Details →</a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color:var(--text3); font-size:0.88rem;">No classrooms yet.</p>
+            }
+        </div>
+
+    </div>
+</div>
+
+<style>
+@@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+</style>

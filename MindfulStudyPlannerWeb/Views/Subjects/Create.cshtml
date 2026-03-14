@@ -1,42 +1,39 @@
-﻿@model MindfulStudyPlannerWeb.Models.Subject
+@model MindfulStudyPlannerWeb.Models.Subject
+@{ ViewData["Title"] = "Add Subject"; }
 
-@{
-    ViewData["Title"] = "Create";
-}
+<div style="max-width:520px; animation:fadeIn 0.4s ease;">
+    <div class="page-header">
+        <div><h1>Add Subject</h1><p>Add a new subject to your study plan</p></div>
+    </div>
 
-<h1>Create</h1>
-
-<h4>Subject</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+    <div class="card" style="padding:32px;">
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+            <div asp-validation-summary="ModelOnly" style="color:var(--red); font-size:0.85rem; margin-bottom:16px;"></div>
+
+            <div style="margin-bottom:20px;">
+                <label class="form-label-s">Subject Name</label>
+                <input asp-for="Name" class="form-control-s" placeholder="e.g. Mathematics, Biology..." />
+                <span asp-validation-for="Name" style="color:var(--red); font-size:0.78rem;"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="DifficultyLevel" class="control-label"></label>
-                <input asp-for="DifficultyLevel" class="form-control" />
-                <span asp-validation-for="DifficultyLevel" class="text-danger"></span>
+
+            <div style="margin-bottom:28px;">
+                <label class="form-label-s">Difficulty Level</label>
+                <select asp-for="DifficultyLevel" class="form-control-s">
+                    <option value="">-- Select Difficulty --</option>
+                    <option value="1"> Easy</option>
+                    <option value="2"> Medium</option>
+                    <option value="3"> Hard</option>
+                </select>
+                <span asp-validation-for="DifficultyLevel" style="color:var(--red); font-size:0.78rem;"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class ="form-control" asp-items="ViewBag.UserId"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-studify btn-primary-s">Create Subject</button>
+                <a asp-action="Index" class="btn-studify btn-ghost">Cancel</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>

@@ -1,39 +1,24 @@
-﻿@model MindfulStudyPlannerWeb.Models.Classroom
+@model MindfulStudyPlannerWeb.Models.Classroom
+@{ ViewData["Title"] = "Edit Classroom"; }
 
-@{
-    ViewData["Title"] = "Edit";
-}
-
-<h1>Edit</h1>
-
-<h4>Classroom</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+<div style="max-width:520px; animation:fadeIn 0.4s ease;">
+    <div class="page-header"><div><h1>Edit Classroom</h1><p>Update classroom name</p></div></div>
+    <div class="card" style="padding:32px;">
         <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" style="color:var(--red); font-size:0.85rem; margin-bottom:16px;"></div>
             <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+            <input type="hidden" asp-for="TeacherId" />
+            <div style="margin-bottom:28px;">
+                <label class="form-label-s">Classroom Name</label>
+                <input asp-for="Name" class="form-control-s" />
+                <span asp-validation-for="Name" style="color:var(--red); font-size:0.78rem;"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="TeacherId" class="control-label"></label>
-                <select asp-for="TeacherId" class="form-control" asp-items="ViewBag.TeacherId"></select>
-                <span asp-validation-for="TeacherId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-studify btn-primary-s">Save Changes</button>
+                <a asp-action="Index" class="btn-studify btn-ghost">Cancel</a>
             </div>
         </form>
     </div>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>

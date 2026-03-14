@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Generate Schedule";
+}
+
+<div style="max-width:560px; animation:fadeIn 0.4s ease;">
+
+    <div class="page-header">
+        <div>
+            <h1>Generate Schedule</h1>
+            <p>Planara will automatically build your study plan based on your exams and difficulty levels</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3); border-radius:10px; padding:12px 16px; margin-bottom:20px; color:var(--green); font-size:0.88rem;">
+            @TempData["Success"]
+        </div>
+    }
+
+    <!-- How it works -->
+    <div class="card" style="padding:28px; margin-bottom:20px;">
+        <h3 style="font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:16px;">How it works</h3>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+                <div style="width:28px; height:28px; border-radius:8px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.8rem; color:var(--accent2); flex-shrink:0;">1</div>
+                <div>
+                    <div style="font-weight:600; font-size:0.88rem;">Reads your exams</div>
+                    <div style="font-size:0.8rem; color:var(--text2);">Looks at all upcoming exam dates</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+                <div style="width:28px; height:28px; border-radius:8px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.8rem; color:var(--accent2); flex-shrink:0;">2</div>
+                <div>
+                    <div style="font-weight:600; font-size:0.88rem;">Considers difficulty</div>
+                    <div style="font-size:0.8rem; color:var(--text2);">Hard subjects get more sessions, easy ones fewer</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+                <div style="width:28px; height:28px; border-radius:8px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.8rem; color:var(--accent2); flex-shrink:0;">3</div>
+                <div>
+                    <div style="font-weight:600; font-size:0.88rem;">Spreads sessions evenly</div>
+                    <div style="font-size:0.8rem; color:var(--text2);">Sessions are spaced out across the days until each exam</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+                <div style="width:28px; height:28px; border-radius:8px; background:var(--accent-glow); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:700; font-size:0.8rem; color:var(--accent2); flex-shrink:0;">4</div>
+                <div>
+                    <div style="font-weight:600; font-size:0.88rem;">Respects your free time</div>
+                    <div style="font-size:0.8rem; color:var(--text2);">Sessions never exceed the daily minutes you set below</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning -->
+    <div style="background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.25); border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:0.83rem; color:var(--yellow);">
+        Note: Generating a new schedule will delete all previously auto-generated sessions and replace them.
+    </div>
+
+    <!-- Form -->
+    <div class="card" style="padding:28px;">
+        <form asp-action="Generate" method="post">
+            <div style="margin-bottom:24px;">
+                <label class="form-label-s">How many minutes of free time do you have per day?</label>
+                <input type="number" name="dailyFreeMinutes" class="form-control-s"
+                       value="60" min="15" max="480"
+                       placeholder="e.g. 60" />
+                <div style="font-size:0.75rem; color:var(--text3); margin-top:6px;">
+                    Minimum 15 minutes. Example: 60 = 1 hour per day.
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-planara btn-primary-s">
+                    Generate My Schedule
+                </button>
+                <a asp-action="Index" class="btn-planara btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<style>
+@@keyframes fadeIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+</style>

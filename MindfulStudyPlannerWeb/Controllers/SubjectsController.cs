@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,93 +8,90 @@ using MindfulStudyPlannerWeb.Models;
 
 namespace MindfulStudyPlannerWeb.Controllers
 {
+    [Authorize]
     public class SubjectsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public SubjectsController(ApplicationDbContext context)
+        public SubjectsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
-        // GET: Subjects
+        // Само предметите на текущия ученик
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Subjects.Include(s => s.User);
-            return View(await applicationDbContext.ToListAsync());
+            var userId = _userManager.GetUserId(User);
+            var subjects = await _context.Subjects
+                .Include(s => s.Exams)
+                .Where(s => s.UserId == userId)
+                .ToListAsync();
+            return View(subjects);
         }
 
-        // GET: Subjects/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
+            var userId = _userManager.GetUserId(User);
             var subject = await _context.Subjects
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (subject == null)
-            {
-                return NotFound();
-            }
+                .Include(s => s.Exams)
+                .Include(s => s.StudySessions)
+                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
 
+            if (subject == null) return NotFound();
             return View(subject);
         }
 
-        // GET: Subjects/Create
-        public IActionResult Create()
-        {
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id");
-            return View();
-        }
+        public IActionResult Create() => View();
 
-        // POST: Subjects/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,DifficultyLevel,UserId")] Subject subject)
+        public async Task<IActionResult> Create([Bind("Id,Name,DifficultyLevel")] Subject subject)
         {
+            var userId = _userManager.GetUserId(User);
+            // Автоматично слагаме UserId - не го искаме от формата
+            subject.UserId = userId;
+
+            // Махаме навигационните свойства - иначе ModelState се проваля
+            ModelState.Remove("User");
+            ModelState.Remove("UserId");
+
             if (ModelState.IsValid)
             {
                 _context.Add(subject);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", subject.UserId);
             return View(subject);
         }
 
-        // GET: Subjects/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var subject = await _context.Subjects.FindAsync(id);
-            if (subject == null)
-            {
-                return NotFound();
-            }
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", subject.UserId);
+            var userId = _userManager.GetUserId(User);
+            // Проверяваме дали предметът е на текущия потребител
+            var subject = await _context.Subjects
+                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+
+            if (subject == null) return NotFound();
             return View(subject);
         }
 
-        // POST: Subjects/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,DifficultyLevel,UserId")] Subject subject)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,DifficultyLevel")] Subject subject)
         {
-            if (id != subject.Id)
-            {
-                return NotFound();
-            }
+            if (id != subject.Id) return NotFound();
+
+            var userId = _userManager.GetUserId(User);
+            subject.UserId = userId;
+
+            ModelState.Remove("User");
+            ModelState.Remove("UserId");
 
             if (ModelState.IsValid)
             {
@@ -107,58 +102,40 @@ namespace MindfulStudyPlannerWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!SubjectExists(subject.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!_context.Subjects.Any(s => s.Id == subject.Id)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", subject.UserId);
             return View(subject);
         }
 
-        // GET: Subjects/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
+            var userId = _userManager.GetUserId(User);
             var subject = await _context.Subjects
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (subject == null)
-            {
-                return NotFound();
-            }
+                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
 
+            if (subject == null) return NotFound();
             return View(subject);
         }
 
-        // POST: Subjects/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var subject = await _context.Subjects.FindAsync(id);
+            var userId = _userManager.GetUserId(User);
+            var subject = await _context.Subjects
+                .FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId);
+
             if (subject != null)
             {
                 _context.Subjects.Remove(subject);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool SubjectExists(int id)
-        {
-            return _context.Subjects.Any(e => e.Id == id);
         }
     }
 }

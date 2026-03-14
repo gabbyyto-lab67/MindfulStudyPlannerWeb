@@ -163,9 +163,6 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ClassroomId")
-                        .HasColumnType("int");
-
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -216,8 +213,6 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId");
-
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -252,6 +247,21 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                     b.ToTable("Classrooms");
                 });
 
+            modelBuilder.Entity("MindfulStudyPlannerWeb.Models.ClassroomStudent", b =>
+                {
+                    b.Property<string>("StudentId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ClassroomId")
+                        .HasColumnType("int");
+
+                    b.HasKey("StudentId", "ClassroomId");
+
+                    b.HasIndex("ClassroomId");
+
+                    b.ToTable("ClassroomStudents");
+                });
+
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.Exam", b =>
                 {
                     b.Property<int>("Id")
@@ -272,7 +282,7 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                     b.Property<DateTime>("ScheduledDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("SubjectId")
+                    b.Property<int?>("SubjectId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
@@ -402,16 +412,6 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MindfulStudyPlannerWeb.Models.ApplicationUser", b =>
-                {
-                    b.HasOne("MindfulStudyPlannerWeb.Models.Classroom", "Classroom")
-                        .WithMany("Students")
-                        .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Classroom");
-                });
-
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.Classroom", b =>
                 {
                     b.HasOne("MindfulStudyPlannerWeb.Models.ApplicationUser", "Teacher")
@@ -421,6 +421,25 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("MindfulStudyPlannerWeb.Models.ClassroomStudent", b =>
+                {
+                    b.HasOne("MindfulStudyPlannerWeb.Models.Classroom", "Classroom")
+                        .WithMany("ClassroomStudents")
+                        .HasForeignKey("ClassroomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MindfulStudyPlannerWeb.Models.ApplicationUser", "Student")
+                        .WithMany("ClassroomStudents")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Classroom");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.Exam", b =>
@@ -433,8 +452,7 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
                     b.HasOne("MindfulStudyPlannerWeb.Models.Subject", "Subject")
                         .WithMany("Exams")
                         .HasForeignKey("SubjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Classroom");
 
@@ -473,6 +491,8 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
 
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("ClassroomStudents");
+
                     b.Navigation("StudySessions");
 
                     b.Navigation("Subjects");
@@ -482,9 +502,9 @@ namespace MindfulStudyPlannerWeb.Data.Migrations
 
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.Classroom", b =>
                 {
-                    b.Navigation("Exams");
+                    b.Navigation("ClassroomStudents");
 
-                    b.Navigation("Students");
+                    b.Navigation("Exams");
                 });
 
             modelBuilder.Entity("MindfulStudyPlannerWeb.Models.Subject", b =>

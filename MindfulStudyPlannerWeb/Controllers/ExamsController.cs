@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,97 +8,159 @@ using MindfulStudyPlannerWeb.Models;
 
 namespace MindfulStudyPlannerWeb.Controllers
 {
+    [Authorize]
     public class ExamsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ExamsController(ApplicationDbContext context)
+        public ExamsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
-        // GET: Exams
+        // Учителят вижда изпитите от своите стаи, ученикът - своите и тези от стаите му
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Exams.Include(e => e.Classroom).Include(e => e.Subject);
-            return View(await applicationDbContext.ToListAsync());
+            var userId = _userManager.GetUserId(User);
+            List<Exam> exams;
+
+            if (User.IsInRole("Teacher"))
+            {
+                exams = await _context.Exams
+                    .Include(e => e.Subject)
+                    .Include(e => e.Classroom)
+                    .Where(e => e.Classroom != null && e.Classroom.TeacherId == userId && !e.IsDeleted)
+                    .OrderBy(e => e.ScheduledDate)
+                    .ToListAsync();
+            }
+            else
+            {
+                // Намираме в кои стаи е ученикът
+                var studentClassroomIds = await _context.ClassroomStudents
+                    .Where(cs => cs.StudentId == userId)
+                    .Select(cs => cs.ClassroomId)
+                    .ToListAsync();
+
+                exams = await _context.Exams
+                    .Include(e => e.Subject)
+                    .Include(e => e.Classroom)
+                    .Where(e => !e.IsDeleted &&
+                               ((e.Subject != null && e.Subject.UserId == userId) ||
+                               (e.ClassroomId != null && studentClassroomIds.Contains(e.ClassroomId.Value))))
+                    .OrderBy(e => e.ScheduledDate)
+                    .ToListAsync();
+            }
+
+            return View(exams);
         }
 
-        // GET: Exams/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
+            if (id == null) return NotFound();
             var exam = await _context.Exams
-                .Include(e => e.Classroom)
                 .Include(e => e.Subject)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (exam == null)
-            {
-                return NotFound();
-            }
-
+                .Include(e => e.Classroom)
+                .FirstOrDefaultAsync(e => e.Id == id);
+            if (exam == null) return NotFound();
             return View(exam);
         }
 
-        // GET: Exams/Create
-        public IActionResult Create()
+        // Ученикът избира предмет, учителят избира стая
+        [Authorize(Roles = "Student,Teacher")]
+        public async Task<IActionResult> Create()
         {
-            ViewData["ClassroomId"] = new SelectList(_context.Classrooms, "Id", "Id");
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Id");
+            var userId = _userManager.GetUserId(User);
+
+            if (User.IsInRole("Student"))
+            {
+                var subjects = await _context.Subjects
+                    .Where(s => s.UserId == userId)
+                    .ToListAsync();
+                ViewBag.SubjectId = new SelectList(subjects, "Id", "Name");
+            }
+            else
+            {
+                // Учителят не избира предмет - само стая
+                var classrooms = await _context.Classrooms
+                    .Where(c => c.TeacherId == userId)
+                    .ToListAsync();
+                ViewBag.ClassroomId = new SelectList(classrooms, "Id", "Name");
+            }
+
             return View();
         }
 
-        // POST: Exams/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,OriginalDate,ScheduledDate,SubjectId,ClassroomId,IsDeleted")] Exam exam)
+        [Authorize(Roles = "Student,Teacher")]
+        public async Task<IActionResult> Create([Bind("Id,Title,OriginalDate,SubjectId,ClassroomId,Grade")] Exam exam)
         {
+            var userId = _userManager.GetUserId(User);
+
+            // ScheduledDate е същото като OriginalDate при създаване
+            exam.ScheduledDate = exam.OriginalDate;
+            exam.IsDeleted = false;
+
+            ModelState.Remove("Subject");
+            ModelState.Remove("Classroom");
+            ModelState.Remove("ScheduledDate");
+
+            // Учителят няма предмет - махаме валидацията
+            if (User.IsInRole("Teacher"))
+                ModelState.Remove("SubjectId");
+
             if (ModelState.IsValid)
             {
                 _context.Add(exam);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["ClassroomId"] = new SelectList(_context.Classrooms, "Id", "Id", exam.ClassroomId);
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Id", exam.SubjectId);
+
+            if (User.IsInRole("Student"))
+            {
+                var subjects = await _context.Subjects.Where(s => s.UserId == userId).ToListAsync();
+                ViewBag.SubjectId = new SelectList(subjects, "Id", "Name", exam.SubjectId);
+            }
+            else
+            {
+                var classrooms = await _context.Classrooms.Where(c => c.TeacherId == userId).ToListAsync();
+                ViewBag.ClassroomId = new SelectList(classrooms, "Id", "Name", exam.ClassroomId);
+            }
+
             return View(exam);
         }
 
-        // GET: Exams/Edit/5
+        // Само учителят може да редактира - за да забави изпит
+        [Authorize(Roles = "Teacher")]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
+            var userId = _userManager.GetUserId(User);
+            var exam = await _context.Exams
+                .Include(e => e.Classroom)
+                .FirstOrDefaultAsync(e => e.Id == id && e.Classroom.TeacherId == userId);
+            if (exam == null) return NotFound();
 
-            var exam = await _context.Exams.FindAsync(id);
-            if (exam == null)
-            {
-                return NotFound();
-            }
-            ViewData["ClassroomId"] = new SelectList(_context.Classrooms, "Id", "Id", exam.ClassroomId);
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Id", exam.SubjectId);
+            var classrooms = await _context.Classrooms.Where(c => c.TeacherId == userId).ToListAsync();
+            ViewBag.ClassroomId = new SelectList(classrooms, "Id", "Name", exam.ClassroomId);
             return View(exam);
         }
 
-        // POST: Exams/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Teacher")]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Title,OriginalDate,ScheduledDate,SubjectId,ClassroomId,IsDeleted")] Exam exam)
         {
-            if (id != exam.Id)
-            {
-                return NotFound();
-            }
+            if (id != exam.Id) return NotFound();
+
+            // Изпитът не може да се мести по-рано от оригиналната дата
+            if (exam.ScheduledDate < exam.OriginalDate)
+                ModelState.AddModelError("ScheduledDate", "Cannot schedule earlier than the original date.");
+
+            ModelState.Remove("Subject");
+            ModelState.Remove("Classroom");
 
             if (ModelState.IsValid)
             {
@@ -111,60 +171,50 @@ namespace MindfulStudyPlannerWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ExamExists(exam.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!_context.Exams.Any(e => e.Id == exam.Id)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["ClassroomId"] = new SelectList(_context.Classrooms, "Id", "Id", exam.ClassroomId);
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Id", exam.SubjectId);
+
+            var userId = _userManager.GetUserId(User);
+            var classrooms = await _context.Classrooms.Where(c => c.TeacherId == userId).ToListAsync();
+            ViewBag.ClassroomId = new SelectList(classrooms, "Id", "Name", exam.ClassroomId);
             return View(exam);
         }
 
-        // GET: Exams/Delete/5
+        // Меко изтриване - само маркираме IsDeleted, не трием от базата
+        [Authorize(Roles = "Teacher")]
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
+            if (id == null) return NotFound();
+            var userId = _userManager.GetUserId(User);
             var exam = await _context.Exams
-                .Include(e => e.Classroom)
                 .Include(e => e.Subject)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (exam == null)
-            {
-                return NotFound();
-            }
-
+                .Include(e => e.Classroom)
+                .FirstOrDefaultAsync(e => e.Id == id && e.Classroom.TeacherId == userId);
+            if (exam == null) return NotFound();
             return View(exam);
         }
 
-        // POST: Exams/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Teacher")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var exam = await _context.Exams.FindAsync(id);
+            var userId = _userManager.GetUserId(User);
+            var exam = await _context.Exams
+                .Include(e => e.Classroom)
+                .FirstOrDefaultAsync(e => e.Id == id && e.Classroom.TeacherId == userId);
+
             if (exam != null)
             {
-                _context.Exams.Remove(exam);
+                // Меко изтриване - не трием записа
+                exam.IsDeleted = true;
+                _context.Update(exam);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool ExamExists(int id)
-        {
-            return _context.Exams.Any(e => e.Id == id);
         }
     }
 }

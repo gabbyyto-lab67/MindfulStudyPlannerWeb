@@ -1,0 +1,38 @@
+@model IEnumerable<MindfulStudyPlannerWeb.Models.ApplicationUser>
+@{ ViewData["Title"] = "My Teachers"; }
+
+<div style="animation:fadeIn 0.4s ease;">
+    <div class="page-header">
+        <div>
+            <h1>My Teachers</h1>
+            <p>Teachers from your enrolled classroom</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card" style="padding:48px; text-align:center;">
+            <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:8px;">No teachers found</div>
+            <p style="color:var(--text2); font-size:0.88rem;">You are not enrolled in a class yet.</p>
+        </div>
+    }
+    else
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px;">
+            @foreach (var teacher in Model)
+            {
+                <div class="card" style="padding:28px;">
+                    <div style="width:56px; height:56px; border-radius:14px; background:var(--accent-glow); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; color:var(--accent2); margin-bottom:16px;">
+                        @teacher.FullName?.Substring(0,1).ToUpper()
+                    </div>
+                    <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:4px;">@teacher.FullName</div>
+                    <div style="font-size:0.82rem; color:var(--text2);">@teacher.Email</div>
+                    <div style="margin-top:12px;">
+                        <span class="badge-pill badge-auto">Teacher</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+<style>@@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}</style>
